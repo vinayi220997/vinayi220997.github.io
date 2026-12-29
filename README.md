@@ -1,6 +1,10 @@
 # Ramathota Vinay — Portfolio
 
-Live site: https://vinayi220997.github.io/portfolio-studio-site/
+Live site: https://vinayi220997.github.io
 
-This repository contains only the built website published with GitHub Pages.
-The root page redirects to the `portfolio-studio-site` repository's site. The earlier portfolio is still in the `vinay-portfolio/` folder.
+The main link redirects to one of two portfolios:
+
+- Studio site: https://vinayi220997.github.io/portfolio-studio-site/
+- Old portfolio: https://vinayi220997.github.io/vinay-portfolio/
+
+To switch, open **Actions > Switch portfolio > Run workflow**, choose one and run it.

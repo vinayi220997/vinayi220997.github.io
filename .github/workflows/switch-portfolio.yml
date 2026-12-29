@@ -1,0 +1,51 @@
+name: Switch portfolio
+
+# Actions tab > Switch portfolio > Run workflow > choose a portfolio.
+on:
+  workflow_dispatch:
+    inputs:
+      portfolio:
+        description: Which portfolio should the main link open?
+        type: choice
+        required: true
+        options:
+          - Studio site
+          - Old portfolio
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency: switch-portfolio
+
+jobs:
+  switch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Update the redirect
+        env:
+          CHOICE: ${{ inputs.portfolio }}
+        run: |
+          case "$CHOICE" in
+            "Studio site") target=portfolio-studio-site ;;
+            "Old portfolio") target=vinay-portfolio ;;
+            *) echo "Unknown choice"; exit 1 ;;
+          esac
+          sed -i -E "s#/(portfolio-studio-site|vinay-portfolio)/#/$target/#g" index.html 404.html
+          if git diff --quiet; then
+            echo "The main link already opens: $CHOICE" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Switch main link to $CHOICE"
+          git push origin main
+          echo "The main link now opens: $CHOICE" >> "$GITHUB_STEP_SUMMARY"
+      # Pushes made by a workflow do not start a Pages build, so ask for one.
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
